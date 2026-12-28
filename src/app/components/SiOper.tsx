@@ -214,16 +214,16 @@ export function SiOper({ state = 'idle', size = 160, className = '', onClick }: 
               strokeWidth="3.5"
               strokeLinejoin="round"
             />
-            {/* Football Cleat / Boot */}
+            {/* Football Cleat / Boot (Crisp White + Green Stripe so it pops on both Light & Dark!) */}
             <path
               d="M26 158C26 152 34 150 48 150L70 154C78 155 82 162 80 169C78 175 70 177 62 176L30 172C25 171 25 164 26 158Z"
-              fill="#111814"
+              fill="#FFFFFF"
               stroke="#111814"
-              strokeWidth="3.5"
+              strokeWidth="3.8"
               strokeLinejoin="round"
             />
-            {/* Lime sport stripe on boot */}
-            <path d="M40 160L58 162" stroke="#B5F23A" strokeWidth="4" strokeLinecap="round" />
+            {/* Pitch Green sport stripe on boot */}
+            <path d="M38 161L58 163" stroke="#16A34A" strokeWidth="4.5" strokeLinecap="round" />
             {/* Cleat studs */}
             <rect x="33" y="173" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
             <rect x="50" y="175" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
