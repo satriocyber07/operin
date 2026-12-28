@@ -337,6 +337,18 @@ app.get('/api/transfers/:code', async (c) => {
     return c.json({ expired: true, error: 'Operan ini sudah hangus.' }, 410);
   }
 
+  // For 1× Unduh text transfers, consume immediately after returning once
+  if (transfer.type === 'text' && transfer.max_downloads !== null) {
+    const nextCount = transfer.download_count + 1;
+    if (nextCount >= transfer.max_downloads) {
+      await purgeTransfer(c.env, code);
+    } else {
+      await c.env.DB.prepare('UPDATE transfers SET download_count = ? WHERE code = ?')
+        .bind(nextCount, code)
+        .run();
+    }
+  }
+
   return c.json({
     code: transfer.code,
     type: transfer.type,
@@ -366,6 +378,22 @@ app.get('/api/transfers/:code/files/:fileId', async (c) => {
 
   if (!transfer || transfer.expires_at < Date.now()) {
     if (transfer) await purgeTransfer(c.env, code);
+    return c.json({ expired: true, error: 'Operan ini sudah hangus.' }, 410);
+  }
+
+  const countRow = await c.env.DB.prepare(
+    'SELECT COUNT(*) as cnt FROM transfer_files WHERE transfer_code = ?'
+  )
+    .bind(code)
+    .first<{ cnt: number }>();
+
+  const maxAllowedDownloads =
+    transfer.max_downloads !== null
+      ? transfer.max_downloads * Math.max(1, countRow?.cnt ?? 1)
+      : null;
+
+  if (maxAllowedDownloads !== null && transfer.download_count >= maxAllowedDownloads) {
+    await purgeTransfer(c.env, code);
     return c.json({ expired: true, error: 'Operan ini sudah hangus.' }, 410);
   }
 
