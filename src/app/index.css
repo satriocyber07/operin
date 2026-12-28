@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #FAF9F5;
+  --surface: #FFFFFF;
+  --surface-subtle: #EFECE6;
+  --ink: #141619;
+  --ink-muted: #64686E;
+  --ink-faint: #9CA3AF;
+  --border: #E2DFD7;
+  --border-strong: #141619;
+  --tangerine: #FF5C28;
+  --tangerine-hover: #EA4C1B;
+  --pitch: #16A34A;
+  --pitch-soft: #ECFDF5;
+  --yellow: #FFB800;
+  --yellow-soft: #FFFBEB;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --shadow-color: #141619;
+  --radar-ring: #E2DFD7;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Onest', system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --canvas: #121417;
+  --surface: #1B1F26;
+  --surface-subtle: #242A33;
+  --ink: #FAF9F5;
+  --ink-muted: #A1AAB8;
+  --ink-faint: #737D8C;
+  --border: #333A45;
+  --border-strong: #4B5463;
+  --tangerine: #FF5C28;
+  --tangerine-hover: #FF6E40;
+  --pitch: #22C55E;
+  --pitch-soft: rgba(34, 197, 94, 0.14);
+  --yellow: #FFB800;
+  --yellow-soft: rgba(255, 184, 0, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --shadow-color: #000000;
+  --radar-ring: #2F3642;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+
+button,
+a,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.font-mono-num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Buttons — Zero blurry AI shadows */
+.btn-tactile {
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 4px 0 var(--shadow-color);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    background-color 160ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 var(--shadow-color);
+  }
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 var(--shadow-color);
+}
+
+.btn-tactile-sm {
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 2px 0 var(--shadow-color);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    background-color 160ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-tactile-sm:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 0 0 var(--shadow-color);
+}
+
+.card-tactile {
+  background-color: var(--surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 5px 0 var(--shadow-color);
+}
+
+.card-hairline {
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+}
+
+/* Subtle Radar Pulse */
+@keyframes radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-spin-slow {
+  animation: radar-spin 42s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-spin-slow {
+    animation: none;
+  }
+  .btn-tactile,
+  .btn-tactile-sm {
+    transition: background-color 120ms ease;
+  }
+}
