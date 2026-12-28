@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "operin-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d354b3a8-39ac-482d-8ea4-84d68023f11e",
       "migrations_dir": "migrations"
     }
   ],
