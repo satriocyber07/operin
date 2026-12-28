@@ -200,6 +200,14 @@ app.post('/api/transfers', async (c) => {
       if (!existing || existing.expires_at < now) {
         code = null;
       } else {
+        const sizeRow = await c.env.DB.prepare(
+          'SELECT COALESCE(SUM(size_bytes), 0) as total FROM transfer_files WHERE transfer_code = ?'
+        )
+          .bind(code)
+          .first<{ total: number }>();
+        if ((sizeRow?.total ?? 0) + batchBytes > MAX_TOTAL_UPLOAD_BYTES) {
+          return c.json({ error: 'Total ukuran semua file maksimal 100 MB per operan.' }, 413);
+        }
         expiresAt = existing.expires_at;
       }
     }
@@ -417,11 +425,16 @@ app.get('/api/transfers/:code/files/:fileId', async (c) => {
     .bind(code)
     .run();
 
-  const safeName = fileRow.filename.replace(/["\r\n]/g, '_');
+  // RFC 5987 safe header: prevents HTTP 500 crash on emoji / non-ASCII filenames
+  const asciiFallback = fileRow.filename.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_');
+  const encodedUtf8 = encodeURIComponent(fileRow.filename);
   const headers = new Headers();
   headers.set('Content-Type', fileRow.content_type || 'application/octet-stream');
   headers.set('Content-Length', String(fileRow.size_bytes));
-  headers.set('Content-Disposition', `attachment; filename="${safeName}"`);
+  headers.set(
+    'Content-Disposition',
+    `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedUtf8}`
+  );
   headers.set('Cache-Control', 'no-store');
 
   return new Response(obj.body, { headers });
