@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
 
-export type SiOperState = 'idle' | 'catch' | 'passing' | 'caught' | 'expired' | 'empty';
+export type SiOperState = 'idle' | 'catch' | 'passing' | 'caught' | 'expired';
 
 interface SiOperProps {
   state?: SiOperState;
@@ -11,29 +11,23 @@ interface SiOperProps {
 }
 
 /**
- * Interactive 2D Geometric Googly-Eyes Character ("Si Oper")
+ * "Si Oper" — Pitch Green 2D Football Character with animated Kicking Boot & Googly Eyes
  * - Pupils smoothly track cursor/touch via spring physics
  * - Natural periodic blink on idle
- * - Squash & stretch + magnetic lean on drag/catch
+ * - Animated football boot winding up to kick/pass on idle
+ * - Goalkeeper gloves hugging the ball on 'caught'
  */
-export function SiOper({ state = 'idle', size = 196, className = '', onClick }: SiOperProps) {
+export function SiOper({ state = 'idle', size = 160, className = '', onClick }: SiOperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const [isBlinking, setIsBlinking] = useState(false);
 
-  // Spring-driven pupil offsets
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const pupilX = useSpring(rawX, { stiffness: 260, damping: 20, mass: 0.45 });
   const pupilY = useSpring(rawY, { stiffness: 260, damping: 20, mass: 0.45 });
 
-  // Subtle magnetic body lean toward cursor
-  const rawLeanX = useMotionValue(0);
-  const rawLeanY = useMotionValue(0);
-  const leanX = useSpring(rawLeanX, { stiffness: 140, damping: 18, mass: 0.8 });
-  const leanY = useSpring(rawLeanY, { stiffness: 140, damping: 18, mass: 0.8 });
-
-  // Natural idle blink every 3.5s - 5.5s
+  // Natural idle blink
   useEffect(() => {
     if (reduceMotion || state === 'caught' || state === 'catch') return;
     let timeoutId: number;
@@ -70,71 +64,52 @@ export function SiOper({ state = 'idle', size = 196, className = '', onClick }: 
       const angle = Math.atan2(dy, dx);
       const dist = Math.min(Math.hypot(dx, dy) / 220, 1);
 
-      const maxPupil = state === 'catch' ? 8.5 : 7;
+      const maxPupil = state === 'catch' ? 8 : 6.5;
       rawX.set(Math.cos(angle) * maxPupil * dist);
       rawY.set(Math.sin(angle) * maxPupil * dist);
-
-      const maxLean = state === 'catch' ? 10 : 4;
-      rawLeanX.set(Math.cos(angle) * maxLean * dist);
-      rawLeanY.set(Math.sin(angle) * maxLean * dist);
     };
 
     if (state === 'passing') {
-      rawX.set(8);
+      rawX.set(7.5);
       rawY.set(-1);
-      rawLeanX.set(0);
-      rawLeanY.set(0);
       return;
-    }
-
-    if (state === 'empty') {
-      rawX.set(-7);
-      rawY.set(0);
     }
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, [rawX, rawY, rawLeanX, rawLeanY, reduceMotion, state]);
+  }, [rawX, rawY, reduceMotion, state]);
 
-  const bodyFill =
-    state === 'caught' ? '#16A34A' : state === 'expired' ? '#FFB800' : '#FF5C28';
-  const cheekFill = state === 'caught' ? '#4ADE80' : '#FF8F6B';
+  const bodyFill = state === 'expired' ? '#FFB800' : '#22C55E';
+  const patchFill = state === 'expired' ? '#F59E0B' : '#15803D';
+  const cheekFill = state === 'expired' ? '#FDE047' : '#86EFAC';
 
-  const bodyAnim = reduceMotion
+  const ballAnim = reduceMotion
     ? {}
-    : state === 'idle' || state === 'empty'
-      ? { y: [0, -7, 0] }
+    : state === 'idle'
+      ? { y: [0, -6, 0], x: [0, 3, 0] }
       : state === 'catch'
         ? { scaleX: 1.07, scaleY: 0.94 }
         : state === 'passing'
-          ? { x: [0, 10, 0], rotate: [-6, -9, -6] }
+          ? { x: [0, 10, 0], rotate: [-6, -10, -6] }
           : state === 'caught'
-            ? { y: [0, -14, 0], scale: [0.94, 1.06, 1] }
+            ? { y: [0, -10, 0], scale: [0.96, 1.05, 1] }
             : {};
 
-  const bodyTransition =
-    state === 'idle' || state === 'empty'
-      ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut' as const }
+  const ballTransition =
+    state === 'idle'
+      ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' as const }
       : state === 'passing'
-        ? { duration: 0.85, repeat: Infinity, ease: 'easeInOut' as const }
+        ? { duration: 0.75, repeat: Infinity, ease: 'easeInOut' as const }
         : { type: 'spring' as const, stiffness: 320, damping: 18 };
 
   return (
-    <motion.div
+    <div
       ref={containerRef}
       onClick={onClick}
-      style={{
-        width: size,
-        height: size,
-        x: state === 'idle' || state === 'catch' ? leanX : 0,
-        y: state === 'idle' || state === 'catch' ? leanY : 0,
-      }}
-      whileHover={onClick && !reduceMotion ? { scale: 1.04 } : undefined}
-      whileTap={onClick && !reduceMotion ? { scale: 0.94 } : undefined}
-      transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+      style={{ width: size, height: size }}
       className={`relative select-none ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
-      <motion.svg
+      <svg
         width={size}
         height={size}
         viewBox="0 0 240 240"
@@ -142,23 +117,16 @@ export function SiOper({ state = 'idle', size = 196, className = '', onClick }: 
         xmlns="http://www.w3.org/2000/svg"
         className="overflow-visible"
       >
-        {/* Ground shadow */}
-        <ellipse
-          cx="120"
-          cy="214"
-          rx={state === 'catch' ? 66 : 56}
-          ry="10"
-          fill="#141619"
-          fillOpacity="0.14"
-        />
+        {/* Ground Turf Shadow */}
+        <ellipse cx="126" cy="212" rx="60" ry="9" fill="#111814" fillOpacity="0.14" />
 
-        {/* Magnetic dashed ring for Catch state */}
+        {/* Magnetic Dashed Ring on Catch */}
         {state === 'catch' && (
           <motion.circle
             cx="120"
             cy="120"
-            r="104"
-            stroke="#16A34A"
+            r="102"
+            stroke="#22C55E"
             strokeWidth="3.5"
             strokeDasharray="12 9"
             animate={reduceMotion ? undefined : { rotate: 360 }}
@@ -167,7 +135,7 @@ export function SiOper({ state = 'idle', size = 196, className = '', onClick }: 
           />
         )}
 
-        {/* Speed trail lines for Passing state */}
+        {/* Speed Trails on Passing */}
         {state === 'passing' && (
           <g>
             <motion.rect
@@ -176,9 +144,9 @@ export function SiOper({ state = 'idle', size = 196, className = '', onClick }: 
               width="48"
               height="8"
               rx="4"
-              fill="#FFB800"
+              fill="#B5F23A"
               animate={reduceMotion ? undefined : { x: [-6, 4, -6], opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 0.5, repeat: Infinity }}
+              transition={{ duration: 0.45, repeat: Infinity }}
             />
             <motion.rect
               x="14"
@@ -186,84 +154,116 @@ export function SiOper({ state = 'idle', size = 196, className = '', onClick }: 
               width="40"
               height="8"
               rx="4"
-              fill="#FF5C28"
+              fill="#22C55E"
               animate={reduceMotion ? undefined : { x: [-4, 6, -4], opacity: [0.7, 1, 0.7] }}
-              transition={{ duration: 0.45, repeat: Infinity, delay: 0.1 }}
+              transition={{ duration: 0.4, repeat: Infinity, delay: 0.08 }}
             />
             <motion.rect
-              x="-2"
+              x="0"
               y="134"
-              width="54"
+              width="52"
               height="8"
               rx="4"
-              fill="#16A34A"
+              fill="#FFB800"
               animate={reduceMotion ? undefined : { x: [-8, 2, -8], opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 0.55, repeat: Infinity, delay: 0.05 }}
+              transition={{ duration: 0.5, repeat: Infinity, delay: 0.04 }}
             />
           </g>
         )}
 
-        {/* Sparkles for Idle & Caught */}
+        {/* Celebratory Sparkles on Idle & Caught */}
         {(state === 'idle' || state === 'caught') && (
           <g>
             <motion.path
-              d="M36 46L40 34L44 46L56 50L44 54L40 66L36 54L24 50L36 46Z"
-              fill={state === 'caught' ? '#FF5C28' : '#FFB800'}
-              animate={reduceMotion ? undefined : { scale: [0.9, 1.15, 0.9], rotate: [0, 12, 0] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ originX: '40px', originY: '50px' }}
+              d="M198 44L202 32L206 44L218 48L206 52L202 64L198 52L186 48L198 44Z"
+              fill="#B5F23A"
+              animate={reduceMotion ? undefined : { scale: [0.88, 1.15, 0.88], rotate: [0, 14, 0] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ originX: '202px', originY: '48px' }}
             />
             <motion.circle
-              cx="204"
-              cy="60"
-              r="7"
-              fill={state === 'caught' ? '#FFB800' : '#16A34A'}
-              animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-            />
-          </g>
-        )}
-
-        {state === 'caught' && (
-          <g>
-            <path
-              d="M196 36L200 24L204 36L216 40L204 44L200 56L196 44L184 40L196 36Z"
+              cx="46"
+              cy="56"
+              r="6.5"
               fill="#FFB800"
+              animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
             />
-            <circle cx="48" cy="176" r="7" fill="#FFB800" />
           </g>
         )}
 
-        {/* Animated Ball Body Group */}
+        {/* Animated Football Boot (Tendangan!) on Idle */}
+        {state === 'idle' && (
+          <motion.g
+            animate={reduceMotion ? undefined : { rotate: [-14, 4, -14], x: [-4, 6, -4] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ originX: '34px', originY: '165px' }}
+          >
+            {/* Motion swoosh arc behind kick */}
+            <path
+              d="M16 146C22 132 34 122 48 118"
+              stroke="#B5F23A"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+            />
+            {/* Ankle/Sock */}
+            <path
+              d="M28 134L44 130L50 156L32 160Z"
+              fill="#FFFFFF"
+              stroke="#111814"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            {/* Football Cleat / Boot */}
+            <path
+              d="M26 158C26 152 34 150 48 150L70 154C78 155 82 162 80 169C78 175 70 177 62 176L30 172C25 171 25 164 26 158Z"
+              fill="#111814"
+              stroke="#111814"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            {/* Lime sport stripe on boot */}
+            <path d="M40 160L58 162" stroke="#B5F23A" strokeWidth="4" strokeLinecap="round" />
+            {/* Cleat studs */}
+            <rect x="33" y="173" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+            <rect x="50" y="175" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+            <rect x="65" y="176" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+          </motion.g>
+        )}
+
+        {/* Main Football Body Group */}
         <motion.g
-          animate={bodyAnim}
-          transition={bodyTransition}
-          style={{ originX: '120px', originY: '120px' }}
+          animate={ballAnim}
+          transition={ballTransition}
+          style={{ originX: '128px', originY: '116px' }}
         >
-          {/* Main Circle */}
+          {/* Ball Circle */}
           <circle
-            cx="120"
-            cy="118"
-            r="82"
+            cx={state === 'idle' ? 132 : 120}
+            cy="116"
+            r="74"
             fill={bodyFill}
-            stroke="#141619"
+            stroke="#111814"
             strokeWidth="4.5"
           />
 
-          {/* Subtle sport-ball seam arcs (idle/passing) */}
-          {(state === 'idle' || state === 'passing') && (
-            <g>
+          {/* Subtle Soccer Ball Geometric Patches */}
+          {state !== 'expired' && (
+            <g transform={state === 'idle' ? 'translate(12, 0)' : ''}>
               <path
-                d="M52 74C78 92 82 134 62 168"
-                stroke="#E04312"
-                strokeWidth="4.5"
-                strokeLinecap="round"
+                d="M120 42L134 54L128 66H112L106 54L120 42Z"
+                fill={patchFill}
+                fillOpacity="0.55"
               />
               <path
-                d="M188 74C162 92 158 134 178 168"
-                stroke="#E04312"
-                strokeWidth="4.5"
-                strokeLinecap="round"
+                d="M54 92L66 100L62 116L48 118C46 108 49 99 54 92Z"
+                fill={patchFill}
+                fillOpacity="0.55"
+              />
+              <path
+                d="M186 92L174 100L178 116L192 118C194 108 191 99 186 92Z"
+                fill={patchFill}
+                fillOpacity="0.55"
               />
             </g>
           )}
@@ -271,131 +271,155 @@ export function SiOper({ state = 'idle', size = 196, className = '', onClick }: 
           {/* Sweat drop on Expired */}
           {state === 'expired' && (
             <path
-              d="M198 60C198 60 210 76 210 84C210 90.6 204.6 96 198 96C191.4 96 186 90.6 186 84C186 76 198 60 198 60Z"
+              d="M192 60C192 60 204 76 204 84C204 90.6 198.6 96 192 96C185.4 96 180 90.6 180 84C180 76 192 60 192 60Z"
               fill="#38BDF8"
-              stroke="#141619"
+              stroke="#111814"
               strokeWidth="3.5"
             />
           )}
 
-          {/* Rosy Blush Cheeks */}
-          {state !== 'expired' && (
-            <g>
-              <ellipse cx="76" cy="138" rx="15" ry="9" fill={cheekFill} />
-              <ellipse cx="164" cy="138" rx="15" ry="9" fill={cheekFill} />
-            </g>
-          )}
+          {/* Face Group (shifted +12 on idle to sit beside kicking boot) */}
+          <g transform={state === 'idle' ? 'translate(12, 0)' : ''}>
+            {/* Blush Cheeks */}
+            {state !== 'expired' && (
+              <g>
+                <ellipse cx="80" cy="134" rx="13" ry="8" fill={cheekFill} />
+                <ellipse cx="160" cy="134" rx="13" ry="8" fill={cheekFill} />
+              </g>
+            )}
 
-          {/* EYES */}
-          {state === 'caught' ? (
-            <g>
-              <path
-                d="M80 112C87 96 105 96 112 112"
-                stroke="#141619"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M128 112C135 96 153 96 160 112"
-                stroke="#141619"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-            </g>
-          ) : (
-            <motion.g
-              animate={{ scaleY: isBlinking ? 0.12 : 1 }}
-              transition={{ duration: 0.08 }}
-              style={{ originX: '120px', originY: '106px' }}
-            >
-              {/* Left Eye Sclera */}
-              <ellipse
-                cx="99"
-                cy="106"
-                rx={state === 'catch' ? 23 : 21}
-                ry={state === 'catch' ? 27 : 26}
-                fill="#FFFFFF"
-                stroke="#141619"
-                strokeWidth="4"
-              />
-              {/* Right Eye Sclera */}
-              <ellipse
-                cx="141"
-                cy="106"
-                rx={state === 'expired' ? 17 : state === 'catch' ? 23 : 21}
-                ry={state === 'expired' ? 20 : state === 'catch' ? 27 : 26}
-                fill="#FFFFFF"
-                stroke="#141619"
-                strokeWidth="4"
-              />
-              {/* Tracking Pupils */}
-              <motion.g style={{ x: pupilX, y: pupilY }}>
-                <circle cx="99" cy="106" r="11" fill="#141619" />
-                <circle cx="141" cy="106" r={state === 'expired' ? 8.5 : 11} fill="#141619" />
-                <circle cx="102.5" cy="101.5" r="3.4" fill="#FFFFFF" />
-                <circle cx="144.5" cy="101.5" r="3.4" fill="#FFFFFF" />
+            {/* Eyes */}
+            {state === 'caught' ? (
+              <g>
+                <path
+                  d="M84 110C90 96 106 96 112 110"
+                  stroke="#111814"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M128 110C134 96 150 96 156 110"
+                  stroke="#111814"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                />
+              </g>
+            ) : (
+              <motion.g
+                animate={{ scaleY: isBlinking ? 0.12 : 1 }}
+                transition={{ duration: 0.08 }}
+                style={{ originX: '120px', originY: '106px' }}
+              >
+                <ellipse
+                  cx="100"
+                  cy="106"
+                  rx={state === 'catch' ? 21 : 19}
+                  ry={state === 'catch' ? 25 : 23}
+                  fill="#FFFFFF"
+                  stroke="#111814"
+                  strokeWidth="3.8"
+                />
+                <ellipse
+                  cx="140"
+                  cy="106"
+                  rx={state === 'expired' ? 16 : state === 'catch' ? 21 : 19}
+                  ry={state === 'expired' ? 19 : state === 'catch' ? 25 : 23}
+                  fill="#FFFFFF"
+                  stroke="#111814"
+                  strokeWidth="3.8"
+                />
+                <motion.g style={{ x: pupilX, y: pupilY }}>
+                  <circle cx="100" cy="106" r="10" fill="#111814" />
+                  <circle cx="140" cy="106" r={state === 'expired' ? 8 : 10} fill="#111814" />
+                  <circle cx="103" cy="102" r="3" fill="#FFFFFF" />
+                  <circle cx="143" cy="102" r="3" fill="#FFFFFF" />
+                </motion.g>
               </motion.g>
-            </motion.g>
-          )}
+            )}
 
-          {/* MOUTH */}
-          {state === 'catch' ? (
-            <g>
-              <ellipse cx="120" cy="154" rx="13" ry="16" fill="#141619" />
-              <ellipse cx="120" cy="161" rx="8" ry="5" fill="#FF8F6B" />
-            </g>
-          ) : state === 'caught' ? (
-            <g>
+            {/* Mouth */}
+            {state === 'catch' ? (
+              <g>
+                <ellipse cx="120" cy="150" rx="12" ry="14" fill="#111814" />
+                <ellipse cx="120" cy="156" rx="7" ry="4.5" fill="#86EFAC" />
+              </g>
+            ) : state === 'caught' ? (
+              <g>
+                <path
+                  d="M94 134C94 154 146 154 146 134Z"
+                  fill="#111814"
+                  stroke="#111814"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M107 146C114 141 126 141 133 146C126 150 114 150 107 146Z"
+                  fill="#B5F23A"
+                />
+              </g>
+            ) : state === 'expired' ? (
               <path
-                d="M92 136C92 158 148 158 148 136Z"
-                fill="#141619"
-                stroke="#141619"
-                strokeWidth="3.5"
-                strokeLinejoin="round"
+                d="M98 146C105 139 113 151 120 144C127 137 135 149 142 143"
+                stroke="#111814"
+                strokeWidth="4.5"
+                strokeLinecap="round"
               />
+            ) : (
               <path
-                d="M106 150C114 144 126 144 134 150C126 155 114 155 106 150Z"
-                fill="#FF5C28"
+                d="M104 140C110 150 130 150 136 140"
+                stroke="#111814"
+                strokeWidth="4.8"
+                strokeLinecap="round"
+              />
+            )}
+          </g>
+
+          {/* Goalkeeper Gloves Hugging Ball on 'caught'! */}
+          {state === 'caught' && (
+            <g>
+              {/* Left Glove */}
+              <rect
+                x="28"
+                y="108"
+                width="32"
+                height="44"
+                rx="14"
+                transform="rotate(-14 28 108)"
+                fill="#FFB800"
+                stroke="#111814"
+                strokeWidth="4"
+              />
+              {/* Right Glove */}
+              <rect
+                x="180"
+                y="102"
+                width="32"
+                height="44"
+                rx="14"
+                transform="rotate(14 180 102)"
+                fill="#FFB800"
+                stroke="#111814"
+                strokeWidth="4"
               />
             </g>
-          ) : state === 'expired' ? (
-            <path
-              d="M98 148C105 141 113 153 120 146C127 139 135 151 142 145"
-              stroke="#141619"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-            />
-          ) : state === 'empty' ? (
-            <path
-              d="M108 146C116 144 126 144 132 147"
-              stroke="#141619"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-            />
-          ) : (
-            <path
-              d="M102 144C109 155 131 155 138 144"
-              stroke="#141619"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
           )}
         </motion.g>
-      </motion.svg>
-    </motion.div>
+      </svg>
+    </div>
   );
 }
 
 /**
- * Sun Yellow Teammate Ball ("Si Tangkap") with live googly-eye cursor tracking!
+ * "Si Kiper" (exported as SiTangkap for compatibility) — Goalkeeper Character with
+ * Goalkeeper Gloves raised & Googly Eyes tracking the cursor!
  */
-export function SiTangkap({ size = 58 }: { size?: number }) {
+export function SiTangkap({ size = 124 }: { size?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const px = useSpring(rawX, { stiffness: 240, damping: 20, mass: 0.5 });
-  const py = useSpring(rawY, { stiffness: 240, damping: 20, mass: 0.5 });
+  const px = useSpring(rawX, { stiffness: 240, damping: 20, mass: 0.45 });
+  const py = useSpring(rawY, { stiffness: 240, damping: 20, mass: 0.45 });
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -407,8 +431,8 @@ export function SiTangkap({ size = 58 }: { size?: number }) {
       const dy = e.clientY - (r.top + r.height / 2);
       const angle = Math.atan2(dy, dx);
       const dist = Math.min(Math.hypot(dx, dy) / 240, 1);
-      rawX.set(Math.cos(angle) * 3.2 * dist);
-      rawY.set(Math.sin(angle) * 3.2 * dist);
+      rawX.set(Math.cos(angle) * 6 * dist);
+      rawY.set(Math.sin(angle) * 6 * dist);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
@@ -416,32 +440,145 @@ export function SiTangkap({ size = 58 }: { size?: number }) {
 
   return (
     <div ref={ref} style={{ width: size, height: size }} className="select-none">
-      <svg width={size} height={size} viewBox="0 0 88 88" fill="none">
-        <circle cx="44" cy="44" r="38" fill="#FFB800" stroke="#141619" strokeWidth="4" />
-        <ellipse cx="33" cy="40" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="#141619" strokeWidth="3" />
-        <ellipse cx="55" cy="40" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="#141619" strokeWidth="3" />
-        <motion.g style={{ x: px, y: py }}>
-          <circle cx="33" cy="40" r="5" fill="#141619" />
-          <circle cx="55" cy="40" r="5" fill="#141619" />
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 240 240"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="overflow-visible"
+      >
+        {/* Ground Shadow */}
+        <ellipse cx="120" cy="212" rx="58" ry="9" fill="#111814" fillOpacity="0.14" />
+
+        {/* Left Goalkeeper Glove (bobbing ready to catch!) */}
+        <motion.g
+          animate={reduceMotion ? undefined : { y: [0, -7, 0], rotate: [-12, -18, -12] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ originX: '42px', originY: '126px' }}
+        >
+          {/* Wrist cuff */}
+          <rect x="34" y="142" width="24" height="14" rx="5" fill="#111814" />
+          {/* Padded Glove Palm */}
+          <rect
+            x="22"
+            y="88"
+            width="44"
+            height="58"
+            rx="18"
+            fill="#FFFFFF"
+            stroke="#111814"
+            strokeWidth="4"
+          />
+          {/* Green grip pad */}
+          <rect x="31" y="98" width="26" height="36" rx="10" fill="#22C55E" />
+          {/* Thumb */}
+          <ellipse
+            cx="66"
+            cy="126"
+            rx="10"
+            ry="14"
+            transform="rotate(24 66 126)"
+            fill="#FFFFFF"
+            stroke="#111814"
+            strokeWidth="4"
+          />
         </motion.g>
-        <path d="M36 58C40 63 48 63 52 58" stroke="#141619" strokeWidth="3.5" strokeLinecap="round" />
+
+        {/* Right Goalkeeper Glove */}
+        <motion.g
+          animate={reduceMotion ? undefined : { y: [0, -7, 0], rotate: [12, 18, 12] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
+          style={{ originX: '198px', originY: '126px' }}
+        >
+          <rect x="182" y="142" width="24" height="14" rx="5" fill="#111814" />
+          <rect
+            x="174"
+            y="88"
+            width="44"
+            height="58"
+            rx="18"
+            fill="#FFFFFF"
+            stroke="#111814"
+            strokeWidth="4"
+          />
+          <rect x="183" y="98" width="26" height="36" rx="10" fill="#22C55E" />
+          <ellipse
+            cx="174"
+            cy="126"
+            rx="10"
+            ry="14"
+            transform="rotate(-24 174 126)"
+            fill="#FFFFFF"
+            stroke="#111814"
+            strokeWidth="4"
+          />
+        </motion.g>
+
+        {/* Goalkeeper Body (Keeper Yellow Jersey!) */}
+        <motion.g
+          animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <circle cx="120" cy="124" r="68" fill="#FFB800" stroke="#111814" strokeWidth="4.5" />
+
+          {/* Sporty Goalkeeper Cap / Visor */}
+          <path
+            d="M62 84C72 52 168 52 178 84Z"
+            fill="#16A34A"
+            stroke="#111814"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M54 84H186"
+            stroke="#111814"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          {/* Cap stripe */}
+          <circle cx="120" cy="68" r="6" fill="#B5F23A" />
+
+          {/* Blush */}
+          <ellipse cx="82" cy="144" rx="12" ry="7" fill="#FDE047" />
+          <ellipse cx="158" cy="144" rx="12" ry="7" fill="#FDE047" />
+
+          {/* Focused Googly Eyes */}
+          <ellipse cx="101" cy="116" rx="18" ry="22" fill="#FFFFFF" stroke="#111814" strokeWidth="3.8" />
+          <ellipse cx="139" cy="116" rx="18" ry="22" fill="#FFFFFF" stroke="#111814" strokeWidth="3.8" />
+          <motion.g style={{ x: px, y: py }}>
+            <circle cx="101" cy="116" r="9.5" fill="#111814" />
+            <circle cx="139" cy="116" r="9.5" fill="#111814" />
+            <circle cx="104" cy="112" r="2.8" fill="#FFFFFF" />
+            <circle cx="142" cy="112" r="2.8" fill="#FFFFFF" />
+          </motion.g>
+
+          {/* Confident Catch Smile */}
+          <path
+            d="M104 150C110 159 130 159 136 150"
+            stroke="#111814"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+        </motion.g>
       </svg>
     </div>
   );
 }
 
 /**
- * Compact Logo Mark for Top Navbar
+ * Compact Pitch Green Soccer Ball Logo Mark for Top Navbar
  */
 export function LogoBall({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 56 56" fill="none" className="shrink-0">
-      <circle cx="28" cy="28" r="25" fill="#FF5C28" stroke="#141619" strokeWidth="3.5" />
-      <ellipse cx="21.5" cy="25.5" rx="6.5" ry="8" fill="#FFFFFF" stroke="#141619" strokeWidth="2.2" />
-      <ellipse cx="34.5" cy="25.5" rx="6.5" ry="8" fill="#FFFFFF" stroke="#141619" strokeWidth="2.2" />
-      <circle cx="23.5" cy="25" r="3.4" fill="#141619" />
-      <circle cx="36.5" cy="25" r="3.4" fill="#141619" />
-      <path d="M22.5 37C25.2 40 30.8 40 33.5 37" stroke="#141619" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="28" cy="28" r="25" fill="#22C55E" stroke="#111814" strokeWidth="3.5" />
+      <path d="M28 3L34 10L31 15H25L22 10L28 3Z" fill="#15803D" fillOpacity="0.6" />
+      <ellipse cx="21.5" cy="26" rx="6.5" ry="8" fill="#FFFFFF" stroke="#111814" strokeWidth="2.2" />
+      <ellipse cx="34.5" cy="26" rx="6.5" ry="8" fill="#FFFFFF" stroke="#111814" strokeWidth="2.2" />
+      <circle cx="23.5" cy="25.5" r="3.4" fill="#111814" />
+      <circle cx="36.5" cy="25.5" r="3.4" fill="#111814" />
+      <path d="M22.5 38C25.2 41 30.8 41 33.5 38" stroke="#111814" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

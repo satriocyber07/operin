@@ -1,24 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #FAF9F5;
+  --canvas: #F6FAF6;
   --surface: #FFFFFF;
-  --surface-subtle: #EFECE6;
-  --ink: #141619;
-  --ink-muted: #64686E;
-  --ink-faint: #9CA3AF;
-  --border: #E2DFD7;
-  --border-strong: #141619;
-  --tangerine: #FF5C28;
-  --tangerine-hover: #EA4C1B;
+  --surface-subtle: #EAF2EB;
+  --ink: #111814;
+  --ink-muted: #56685D;
+  --ink-faint: #84968B;
+  --border: #D9E5DC;
+  --border-strong: #111814;
+  --tangerine: #16A34A;
+  --tangerine-hover: #15803D;
   --pitch: #16A34A;
-  --pitch-soft: #ECFDF5;
+  --pitch-soft: #DCFCE7;
+  --lime: #A3E635;
   --yellow: #FFB800;
-  --yellow-soft: #FFFBEB;
+  --yellow-soft: #FEF9C3;
   --danger: #DC2626;
   --danger-soft: #FEF2F2;
-  --shadow-color: #141619;
-  --radar-ring: #E2DFD7;
+  --shadow-color: #111814;
+  --radar-ring: #D5E4D8;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -28,24 +29,25 @@
 }
 
 [data-theme="dark"] {
-  --canvas: #121417;
-  --surface: #1B1F26;
-  --surface-subtle: #242A33;
-  --ink: #FAF9F5;
-  --ink-muted: #A1AAB8;
-  --ink-faint: #737D8C;
-  --border: #333A45;
-  --border-strong: #4B5463;
-  --tangerine: #FF5C28;
-  --tangerine-hover: #FF6E40;
+  --canvas: #0C120F;
+  --surface: #141E19;
+  --surface-subtle: #1C2922;
+  --ink: #F3FAF5;
+  --ink-muted: #96ACA0;
+  --ink-faint: #657A6E;
+  --border: #25362D;
+  --border-strong: #3C5447;
+  --tangerine: #22C55E;
+  --tangerine-hover: #16A34A;
   --pitch: #22C55E;
   --pitch-soft: rgba(34, 197, 94, 0.14);
+  --lime: #B5F23A;
   --yellow: #FFB800;
-  --yellow-soft: rgba(255, 184, 0, 0.14);
+  --yellow-soft: rgba(255, 184, 0, 0.16);
   --danger: #F87171;
   --danger-soft: rgba(248, 113, 113, 0.12);
   --shadow-color: #000000;
-  --radar-ring: #2F3642;
+  --radar-ring: #223229;
 }
 
 * {
@@ -87,7 +89,7 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Buttons — Zero blurry AI shadows */
+/* Tactile Buttons — Crisp Pitch Ink Shadow */
 .btn-tactile {
   border: 2px solid var(--border-strong);
   box-shadow: 0 4px 0 var(--shadow-color);
@@ -138,7 +140,6 @@ textarea {
   border: 1.5px solid var(--border);
 }
 
-/* Subtle Radar Pulse */
 @keyframes radar-spin {
   from {
     transform: rotate(0deg);

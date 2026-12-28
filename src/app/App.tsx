@@ -96,7 +96,7 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('operin-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#121417' : '#FAF9F5');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0C120F' : '#F6FAF6');
   }, [theme]);
 
   const [view, setView] = useState<ScreenView>('home');
@@ -548,8 +548,8 @@ export default function App() {
           <LogoBall size={32} />
           <span className="font-display font-extrabold text-[23px] sm:text-[27px] leading-none">
             <span>oper</span>
-            <span className="text-[var(--tangerine)]">in</span>
-            <span className="text-[var(--pitch)]">.</span>
+            <span className="text-[var(--pitch)]">in</span>
+            <span className="text-[var(--yellow)]">.</span>
           </span>
         </button>
 
@@ -642,10 +642,10 @@ export default function App() {
                 >
                   <div className="shrink-0 flex items-center justify-center sm:h-[136px]">
                     <div className="sm:hidden">
-                      <SiTangkap size={82} />
+                      <SiTangkap size={88} />
                     </div>
                     <div className="hidden sm:block">
-                      <SiTangkap size={118} />
+                      <SiTangkap size={136} />
                     </div>
                   </div>
 
@@ -656,7 +656,7 @@ export default function App() {
                     <p className="text-[13px] sm:text-[14.5px] text-[var(--ink-muted)] font-medium leading-snug">
                       Masukkan kode 6 digit atau pindai QR dari pengirim.
                     </p>
-                    <span className="mt-2 sm:mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--pitch)] text-white text-xs sm:text-[13px] font-bold self-start sm:self-center">
+                    <span className="mt-2 sm:mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--yellow)] text-[#111814] text-xs sm:text-[13px] font-bold self-start sm:self-center">
                       <span>Masukkan Kode</span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
                     </span>

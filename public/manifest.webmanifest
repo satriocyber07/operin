@@ -4,8 +4,8 @@
   "description": "Kirim dan terima file atau teks lintas perangkat secepat kilat tanpa login. Cukup kode 6 digit atau QR Code.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF9F5",
-  "theme_color": "#FF5C28",
+  "background_color": "#F6FAF6",
+  "theme_color": "#16A34A",
   "lang": "id",
   "icons": [
     {
