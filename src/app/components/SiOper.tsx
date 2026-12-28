@@ -277,7 +277,7 @@ export function SiOper({ state = 'idle', size = 160, className = '', onClick }: 
 
           {/* Subtle Soccer Ball Geometric Patches */}
           {state !== 'expired' && (
-            <g transform={state === 'idle' ? 'translate(0, -6) scale(0.92)' : ''} style={{ originX: '120px', originY: '116px' }}>
+            <g transform={state === 'idle' ? 'translate(0, -6) scale(0.92)' : ''} style={{ transformOrigin: '120px 116px' }}>
               <path
                 d="M120 42L134 54L128 66H112L106 54L120 42Z"
                 fill={patchFill}
