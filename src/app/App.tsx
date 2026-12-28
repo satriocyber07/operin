@@ -130,6 +130,24 @@ export default function App() {
   const codeRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [pendingCode, setPendingCode] = useState('');
 
+  // Dynamic tab title per screen & progress
+  useEffect(() => {
+    const titles: Record<ScreenView, string> = {
+      home: 'operin. — Kirim & Terima File Secepat Kilat Tanpa Login',
+      'enter-code': 'Terima File · operin.',
+      'compose-text': 'Oper Teks & Link · operin.',
+      uploading: `Mengunggah ${progress}% · operin.`,
+      ready: shareCode ? `Kode ${shareCode.slice(0, 3)}-${shareCode.slice(3)} · operin.` : 'Siap Dioper · operin.',
+      'connecting-code': 'Menjemput Operan... · operin.',
+      downloading: `Mengunduh ${progress}% · operin.`,
+      caught: 'Berhasil Ditangkap! · operin.',
+      'receive-file': 'Unduh File · operin.',
+      'receive-text': 'Operan Teks · operin.',
+      expired: 'Operan Hangus · operin.',
+    };
+    document.title = titles[view];
+  }, [view, progress, shareCode]);
+
   // Toast
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
