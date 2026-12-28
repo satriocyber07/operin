@@ -118,7 +118,7 @@ export function SiOper({ state = 'idle', size = 160, className = '', onClick }: 
         className="overflow-visible"
       >
         {/* Ground Turf Shadow */}
-        <ellipse cx="126" cy="212" rx="60" ry="9" fill="#111814" fillOpacity="0.14" />
+        <ellipse cx="120" cy="216" rx="56" ry="9" fill="#111814" fillOpacity="0.16" />
 
         {/* Magnetic Dashed Ring on Catch */}
         {state === 'catch' && (
@@ -192,56 +192,84 @@ export function SiOper({ state = 'idle', size = 160, className = '', onClick }: 
           </g>
         )}
 
-        {/* Animated Football Boot (Tendangan!) on Idle */}
+        {/* Two Cute Football-Boot Legs on Idle (Option 3: Playful 2D Runner/Kicker!) */}
         {state === 'idle' && (
-          <motion.g
-            animate={reduceMotion ? undefined : { rotate: [-14, 4, -14], x: [-4, 6, -4] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ originX: '34px', originY: '165px' }}
-          >
-            {/* Motion swoosh arc behind kick */}
-            <path
-              d="M16 146C22 132 34 122 48 118"
-              stroke="#B5F23A"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-            />
-            {/* Ankle/Sock */}
-            <path
-              d="M28 134L44 130L50 156L32 160Z"
-              fill="#FFFFFF"
-              stroke="#111814"
-              strokeWidth="3.5"
-              strokeLinejoin="round"
-            />
-            {/* Football Cleat / Boot (Crisp White + Green Stripe so it pops on both Light & Dark!) */}
-            <path
-              d="M26 158C26 152 34 150 48 150L70 154C78 155 82 162 80 169C78 175 70 177 62 176L30 172C25 171 25 164 26 158Z"
-              fill="#FFFFFF"
-              stroke="#111814"
-              strokeWidth="3.8"
-              strokeLinejoin="round"
-            />
-            {/* Pitch Green sport stripe on boot */}
-            <path d="M38 161L58 163" stroke="#16A34A" strokeWidth="4.5" strokeLinecap="round" />
-            {/* Cleat studs */}
-            <rect x="33" y="173" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
-            <rect x="50" y="175" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
-            <rect x="65" y="176" width="6" height="6" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
-          </motion.g>
+          <g>
+            {/* Left Leg (Standing / Bouncing) */}
+            <motion.g
+              animate={reduceMotion ? undefined : { rotate: [-6, 8, -6], y: [0, -4, 0] }}
+              transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ originX: '94px', originY: '164px' }}
+            >
+              <path
+                d="M94 162C90 176 86 184 82 192"
+                stroke="#111814"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <path
+                d="M94 162C90 176 86 184 82 192"
+                stroke="#86EFAC"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              {/* Left Cleat (facing left-forward) */}
+              <path
+                d="M92 188H68C61 188 57 193 58 199C59 204 64 206 70 206H94C99 206 101 201 100 196C99 191 96 188 92 188Z"
+                fill="#FFFFFF"
+                stroke="#111814"
+                strokeWidth="3.8"
+                strokeLinejoin="round"
+              />
+              <path d="M70 197H88" stroke="#16A34A" strokeWidth="4" strokeLinecap="round" />
+              <rect x="65" y="206" width="6" height="5" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+              <rect x="82" y="206" width="6" height="5" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+            </motion.g>
+
+            {/* Right Leg (Kicking / Ready to Pass!) */}
+            <motion.g
+              animate={reduceMotion ? undefined : { rotate: [10, -14, 10], y: [-2, -7, -2] }}
+              transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ originX: '146px', originY: '164px' }}
+            >
+              <path
+                d="M146 162C150 176 156 184 162 191"
+                stroke="#111814"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <path
+                d="M146 162C150 176 156 184 162 191"
+                stroke="#86EFAC"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              {/* Right Cleat (facing right-forward) */}
+              <path
+                d="M150 186H174C181 186 186 191 185 197C184 202 179 204 173 204H149C144 204 142 199 143 194C144 189 146 186 150 186Z"
+                fill="#FFFFFF"
+                stroke="#111814"
+                strokeWidth="3.8"
+                strokeLinejoin="round"
+              />
+              <path d="M154 195H172" stroke="#16A34A" strokeWidth="4" strokeLinecap="round" />
+              <rect x="153" y="204" width="6" height="5" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+              <rect x="170" y="204" width="6" height="5" rx="2" fill="#B5F23A" stroke="#111814" strokeWidth="2" />
+            </motion.g>
+          </g>
         )}
 
         {/* Main Football Body Group */}
         <motion.g
           animate={ballAnim}
           transition={ballTransition}
-          style={{ originX: '128px', originY: '116px' }}
+          style={{ originX: '120px', originY: '112px' }}
         >
           {/* Ball Circle */}
           <circle
-            cx={state === 'idle' ? 132 : 120}
-            cy="116"
-            r="74"
+            cx="120"
+            cy={state === 'idle' ? 108 : 116}
+            r={state === 'idle' ? 68 : 74}
             fill={bodyFill}
             stroke="#111814"
             strokeWidth="4.5"
@@ -249,7 +277,7 @@ export function SiOper({ state = 'idle', size = 160, className = '', onClick }: 
 
           {/* Subtle Soccer Ball Geometric Patches */}
           {state !== 'expired' && (
-            <g transform={state === 'idle' ? 'translate(12, 0)' : ''}>
+            <g transform={state === 'idle' ? 'translate(0, -6) scale(0.92)' : ''} style={{ originX: '120px', originY: '116px' }}>
               <path
                 d="M120 42L134 54L128 66H112L106 54L120 42Z"
                 fill={patchFill}
@@ -278,8 +306,8 @@ export function SiOper({ state = 'idle', size = 160, className = '', onClick }: 
             />
           )}
 
-          {/* Face Group (shifted +12 on idle to sit beside kicking boot) */}
-          <g transform={state === 'idle' ? 'translate(12, 0)' : ''}>
+          {/* Face Group */}
+          <g transform={state === 'idle' ? 'translate(0, -8)' : ''}>
             {/* Blush Cheeks */}
             {state !== 'expired' && (
               <g>
