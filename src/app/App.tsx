@@ -516,14 +516,8 @@ export default function App() {
         exit: { opacity: 0, y: -6, scale: 0.985 },
       };
 
-  const isScrollableView = view === 'ready' || view === 'receive-file' || view === 'receive-text';
-
   return (
-    <div
-      className={`h-dvh flex flex-col justify-between relative overflow-x-hidden ${
-        isScrollableView ? 'overflow-y-auto' : 'overflow-hidden'
-      }`}
-    >
+    <div className="min-h-dvh flex flex-col justify-between relative overflow-x-hidden">
       {/* Hidden native file input */}
       <input
         ref={fileInputRef}
@@ -539,7 +533,7 @@ export default function App() {
       />
 
       {/* TOP NAVBAR */}
-      <header className="w-full max-w-[1120px] mx-auto px-5 sm:px-10 pt-5 sm:pt-8 flex items-center justify-between gap-3 shrink-0 relative z-30">
+      <header className="w-full max-w-[1120px] mx-auto px-4 sm:px-10 pt-4 sm:pt-8 flex items-center justify-between gap-3 shrink-0 relative z-30">
         <button
           onClick={resetHome}
           className="flex items-center gap-2.5 cursor-pointer focus:outline-none"
@@ -579,7 +573,7 @@ export default function App() {
       </header>
 
       {/* MAIN CONTENT STAGE */}
-      <main className="flex-1 min-h-0 flex flex-col items-center justify-center px-5 sm:px-8 py-4 sm:py-6 relative z-10">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-4 sm:py-6 relative z-10">
         <AnimatePresence mode="wait">
           {/* ===================================== */}
           {/* HOME: 2-CARD CHOICE (KIRIM / TERIMA)  */}
@@ -591,41 +585,43 @@ export default function App() {
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
               className="w-full max-w-[780px] flex flex-col items-center"
             >
-              <div className="text-center mb-6 sm:mb-10">
-                <h1 className="font-display font-extrabold text-[34px] sm:text-[54px] leading-[1.04]">
+              <div className="text-center mb-5 sm:mb-10">
+                <h1 className="font-display font-extrabold text-[26px] sm:text-[54px] leading-[1.08] tracking-tight">
                   Mau oper apa hari ini?
                 </h1>
-                <p className="mt-2.5 text-[14px] sm:text-[16px] text-[var(--ink-muted)] font-medium">
-                  Tanpa login · Aman & pribadi · Otomatis terhapus
+                <p className="mt-2 text-[13px] sm:text-[16px] text-[var(--ink-muted)] font-medium">
+                  <span className="sm:hidden">Tanpa login · Aman · Otomatis terhapus</span>
+                  <span className="hidden sm:inline">Tanpa login · Aman & pribadi · Otomatis terhapus</span>
                 </p>
               </div>
 
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-6">
                 {/* CARD 1: KIRIM FILE */}
                 <motion.button
                   onClick={() => fileInputRef.current?.click()}
                   whileHover={reduceMotion ? undefined : { y: -3 }}
                   whileTap={reduceMotion ? undefined : { y: 2, scale: 0.99 }}
                   transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                  className="card-tactile group rounded-[26px] p-5 sm:p-8 flex sm:flex-col items-center sm:justify-between gap-4 sm:gap-6 text-left sm:text-center cursor-pointer"
+                  className="card-tactile group rounded-[22px] sm:rounded-[26px] p-4 sm:p-8 flex sm:flex-col items-center sm:justify-between gap-3.5 sm:gap-6 text-left sm:text-center cursor-pointer"
                 >
                   <div className="shrink-0">
                     <div className="sm:hidden">
-                      <SiOper state="idle" size={88} />
+                      <SiOper state="idle" size={72} />
                     </div>
                     <div className="hidden sm:block">
                       <SiOper state="idle" size={136} />
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col sm:items-center gap-1.5">
-                    <h2 className="font-display font-extrabold text-[22px] sm:text-[28px] leading-tight">
+                  <div className="flex-1 min-w-0 flex flex-col sm:items-center gap-1">
+                    <h2 className="font-display font-extrabold text-[19px] sm:text-[28px] leading-tight">
                       Kirim File
                     </h2>
-                    <p className="text-[13px] sm:text-[14.5px] text-[var(--ink-muted)] font-medium leading-snug">
-                      Pilih atau seret file untuk dapat kode 6 digit & QR.
+                    <p className="text-[12.5px] sm:text-[14.5px] text-[var(--ink-muted)] font-medium leading-snug">
+                      <span className="sm:hidden">Unggah file, dapat kode & QR.</span>
+                      <span className="hidden sm:inline">Pilih atau seret file untuk dapat kode 6 digit & QR.</span>
                     </p>
-                    <span className="mt-2 sm:mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--tangerine)] text-white text-xs sm:text-[13px] font-bold self-start sm:self-center">
+                    <span className="mt-2 sm:mt-4 inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[var(--tangerine)] text-white text-xs sm:text-[13px] font-bold self-start sm:self-center whitespace-nowrap">
                       <span>Pilih File</span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
                     </span>
@@ -638,25 +634,26 @@ export default function App() {
                   whileHover={reduceMotion ? undefined : { y: -3 }}
                   whileTap={reduceMotion ? undefined : { y: 2, scale: 0.99 }}
                   transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                  className="card-tactile group rounded-[26px] p-5 sm:p-8 flex sm:flex-col items-center sm:justify-between gap-4 sm:gap-6 text-left sm:text-center cursor-pointer"
+                  className="card-tactile group rounded-[22px] sm:rounded-[26px] p-4 sm:p-8 flex sm:flex-col items-center sm:justify-between gap-3.5 sm:gap-6 text-left sm:text-center cursor-pointer"
                 >
                   <div className="shrink-0 flex items-center justify-center sm:h-[136px]">
                     <div className="sm:hidden">
-                      <SiTangkap size={88} />
+                      <SiTangkap size={72} />
                     </div>
                     <div className="hidden sm:block">
                       <SiTangkap size={136} />
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col sm:items-center gap-1.5">
-                    <h2 className="font-display font-extrabold text-[22px] sm:text-[28px] leading-tight">
+                  <div className="flex-1 min-w-0 flex flex-col sm:items-center gap-1">
+                    <h2 className="font-display font-extrabold text-[19px] sm:text-[28px] leading-tight">
                       Terima File
                     </h2>
-                    <p className="text-[13px] sm:text-[14.5px] text-[var(--ink-muted)] font-medium leading-snug">
-                      Masukkan kode 6 digit atau pindai QR dari pengirim.
+                    <p className="text-[12.5px] sm:text-[14.5px] text-[var(--ink-muted)] font-medium leading-snug">
+                      <span className="sm:hidden">Masukkan kode 6 digit atau QR.</span>
+                      <span className="hidden sm:inline">Masukkan kode 6 digit atau pindai QR dari pengirim.</span>
                     </p>
-                    <span className="mt-2 sm:mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--yellow)] text-[#111814] text-xs sm:text-[13px] font-bold self-start sm:self-center">
+                    <span className="mt-2 sm:mt-4 inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[var(--yellow)] text-[#111814] text-xs sm:text-[13px] font-bold self-start sm:self-center whitespace-nowrap">
                       <span>Masukkan Kode</span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
                     </span>
@@ -666,11 +663,15 @@ export default function App() {
 
               <button
                 onClick={() => setView('compose-text')}
-                className="mt-6 sm:mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                className="mt-5 sm:mt-8 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--surface)] sm:bg-transparent border border-[var(--border)] sm:border-transparent text-[13px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <MessageSquareText className="w-4 h-4" />
-                <span>Cuma mau oper teks atau link?</span>
-                <span className="text-[var(--tangerine)] font-bold">Klik di sini →</span>
+                <MessageSquareText className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Oper teks atau link</span>
+                <span className="hidden sm:inline">Cuma mau oper teks atau link?</span>
+                <span className="text-[var(--tangerine)] font-bold">
+                  <span className="sm:hidden">→</span>
+                  <span className="hidden sm:inline">Klik di sini →</span>
+                </span>
               </button>
             </motion.section>
           )}
@@ -1012,14 +1013,14 @@ export default function App() {
 
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold">Otomatis terhapus setelah</span>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {EXPIRY_OPTIONS.map((opt) => {
                         const act = expiry === opt;
                         return (
                           <button
                             key={opt}
                             onClick={() => handleChangeExpiry(opt)}
-                            className={`py-2.5 rounded-xl text-xs font-bold border-[1.5px] cursor-pointer transition-colors ${
+                            className={`py-2.5 px-2 rounded-xl text-xs font-bold border-[1.5px] cursor-pointer transition-colors whitespace-nowrap ${
                               act
                                 ? 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--ink)]'
                                 : 'bg-[var(--canvas)] text-[var(--ink-muted)] border-[var(--border)]'
